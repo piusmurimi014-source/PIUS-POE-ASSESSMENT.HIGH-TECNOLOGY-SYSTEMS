@@ -1,764 +1,475 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-    <title>JNNP · Jeremiah Nyagah · mobile/desktop</title>
-    <!-- Font Awesome 5 (free) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pius Artist · WhatsApp chatbot</title>
+  <!-- Font Awesome for icons & modern look -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+    }
 
-        body {
-            background: #0e1a2b;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
-            padding: 12px;
-        }
+    body {
+      background: linear-gradient(145deg, #0b1a2e 0%, #1e2f44 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
 
-        /* main card – adapts to any screen */
-        .card {
-            max-width: 580px;   /* slightly wider for desktop, still perfect on mobile */
-            width: 100%;
-            background: #ffffff;
-            border-radius: 32px 32px 24px 24px;
-            box-shadow: 0 25px 45px -8px rgba(0, 0, 0, 0.4);
-            overflow: hidden;
-            margin: 0 auto;
-        }
+    .chat-container {
+      max-width: 500px;
+      width: 100%;
+      height: 750px;
+      background: #e5ded1;  /* WhatsApp paper-like background */
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23e5ded1" opacity="0.4"/><circle cx="20" cy="20" r="8" fill="%23ccc6b5" opacity="0.2"/><circle cx="80" cy="80" r="12" fill="%23ccc6b5" opacity="0.2"/></svg>');
+      border-radius: 32px 32px 28px 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 4px 8px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      backdrop-filter: blur(2px);
+    }
 
-        /* ========== HEADER ========== */
-        .header {
-            background: linear-gradient(145deg, #021027 0%, #0e2652 100%);
-            padding: 14px 18px 16px 18px;
-            color: white;
-            position: relative;
-        }
+    /* header – modern whatsapp like */
+    .chat-header {
+      background: #1e3c4f;
+      padding: 20px 18px;
+      color: white;
+      font-size: 1.3rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid #0e2a38;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .chat-header i {
+      font-size: 1.8rem;
+      color: #ade25d;
+      filter: drop-shadow(0 2px 2px #222);
+    }
+    .chat-header span {
+      background: #2b5268;
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      margin-left: auto;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+    }
 
-        /* top line: contact left, title right? no – we reorganize */
-        .top-header-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 6px;
-        }
+    /* messages area */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 14px 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
 
-        .contact-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .contact-left i {
-            margin-right: 4px;
-            color: #FDB813;
-        }
-        .contact-left a {
-            color: white;
-            text-decoration: none;
-            font-size: 0.8rem;
-            white-space: nowrap;
-        }
-        .call-link {
-            background: rgba(253,184,19,0.15);
-            padding: 4px 10px;
-            border-radius: 40px;
-            border: 1px solid rgba(253,184,19,0.5);
-        }
+    /* message bubbles */
+    .message {
+      display: flex;
+      max-width: 85%;
+      animation: fadeIn 0.2s ease;
+    }
+    .message.bot {
+      align-self: flex-start;
+    }
+    .message.user {
+      align-self: flex-end;
+    }
 
-        .social-right {
-            display: flex;
-            gap: 16px;
-            font-size: 1.1rem;
-        }
-        .social-right a { color: white; opacity: 0.9; }
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 22px;
+      line-height: 1.45;
+      font-size: 0.95rem;
+      word-break: break-word;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      backdrop-filter: blur(2px);
+    }
+    .bot .bubble {
+      background: #ffffffd9;
+      border-bottom-left-radius: 6px;
+      color: #1f2d3a;
+      border: 1px solid rgba(255,255,255,0.8);
+    }
+    .user .bubble {
+      background: #d9f0c6e0;
+      border-bottom-right-radius: 6px;
+      color: #11212e;
+      border: 1px solid #b9d8a6;
+    }
 
-        /* middle area: title + menu inline */
-        .title-menu-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: 4px;
-        }
-        .institution {
-            flex: 1;
-        }
-        .commerce-tech {
-            font-size: 0.65rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: #ffdb8e;
-            margin-bottom: 2px;
-        }
-        .jnnp-large {
-            font-size: 2.6rem;   
-            font-weight: 800;
-            line-height: 1;
-            letter-spacing: -1px;
-            text-shadow: 2px 2px 0 #021027, 4px 4px 0 rgba(253,184,19,0.3);
-            display: inline-block;
-        }
-        .jnnp-sub {
-            font-size: 0.75rem;
-            color: #bdd0ff;
-            margin-top: 2px;
-        }
+    .bubble a {
+      color: #1f6fb0;
+      text-decoration: none;
+      font-weight: 500;
+      border-bottom: 1px dotted #5495c0;
+    }
+    .bubble a:hover {
+      border-bottom: 2px solid;
+    }
 
-        /* ===== MENU (right corner, same line) ===== */
-        .menu-container {
-            position: relative;
-            margin-left: 12px;
-            flex-shrink: 0;
-        }
-        .menu-icon-btn {
-            background: #FDB813;
-            border: none;
-            width: 52px; height: 52px;
-            border-radius: 50%;
-            font-size: 1.8rem;
-            cursor: pointer;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.4);
-            border: 2px solid #ffdb8e;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #021027;
-        }
-        .dropdown-content {
-            position: absolute;
-            top: 64px; right: 0;
-            background: white;
-            min-width: 240px;
-            border-radius: 28px;
-            box-shadow: 0 20px 35px black;
-            display: none;
-            border: 2px solid #021027;
-            z-index: 40;
-            overflow: hidden;
-        }
-        .dropdown-content a, .dropdown-content button {
-            padding: 14px 18px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            color: #021027;
-            text-decoration: none;
-            border-bottom: 1px solid #eee;
-            font-weight: 600;
-            font-size: 1rem;
-            width: 100%;
-            background: white;
-            border: none;
-            text-align: left;
-            cursor: pointer;
-        }
-        .dropdown-content a i, .dropdown-content button i { color: #FDB813; width: 26px; font-size: 1.2rem; }
-        .dropdown-content button:hover, .dropdown-content a:hover { background: #fff3d2; }
-        .menu-container.show .dropdown-content { display: block; }
+    /* quick replies (modern button row) */
+    .quick-replies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 16px 10px 16px;
+      background: #f0ebe1e0;
+      border-top: 1px solid #cfc9bc;
+      backdrop-filter: blur(5px);
+      justify-content: center;
+    }
+    .quick-reply-btn {
+      background: #2b5f7a;
+      border: none;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 40px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0, 30, 40, 0.3);
+      transition: 0.15s;
+      border: 1px solid #96c0d4;
+      flex: 1 0 auto;
+      justify-content: center;
+      backdrop-filter: blur(2px);
+    }
+    .quick-reply-btn:hover {
+      background: #1f4b63;
+      transform: scale(1.02);
+      box-shadow: 0 8px 12px rgba(0,30,40,0.4);
+    }
+    .quick-reply-btn:active {
+      transform: scale(0.98);
+    }
 
-        /* news bar */
-        .news-bar {
-            background: linear-gradient(100deg, #FDB813, #FFD966);
-            padding: 10px 18px;
-            border-bottom: 3px solid #021027;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .news-icon { font-size: 1.6rem; color: #021027; }
-        .news-ticker span {
-            background: #02102720;
-            padding: 5px 16px;
-            border-radius: 40px;
-            font-weight: 700;
-            font-size: 0.95rem;
-            color: #021027;
-            white-space: nowrap;
-        }
+    /* input area */
+    .input-area {
+      background: #f0ebe1;
+      padding: 14px 16px 18px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      border-top: 1px solid #cac3b5;
+    }
+    .input-area input {
+      flex: 1;
+      background: white;
+      border: none;
+      padding: 16px 20px;
+      border-radius: 40px;
+      font-size: 0.95rem;
+      outline: none;
+      box-shadow: inset 0 2px 5px #c2bbae, 0 2px 4px #ffffff80;
+      transition: 0.15s;
+    }
+    .input-area input:focus {
+      box-shadow: inset 0 2px 7px #b0a898, 0 0 0 3px #b3d5e9;
+    }
+    .input-area button {
+      background: #1f5f7e;
+      border: none;
+      color: white;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 5px 8px #304c5e;
+      border: 1px solid #7bb3cc;
+    }
+    .input-area button:hover {
+      background: #124c68;
+      transform: rotate(5deg);
+    }
+    .input-area button:active {
+      transform: scale(0.9);
+    }
 
-        /* main */
-        .main-content {
-            background: #f4f9ff;
-            padding: 20px 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 28px;
-        }
+    /* tiny indicator for phone collection */
+    .collect-badge {
+      font-size: 0.7rem;
+      background: #fbeee2;
+      padding: 4px 12px;
+      border-radius: 30px;
+      color: #1f3b48;
+      margin-left: 14px;
+      margin-bottom: 4px;
+      display: inline-block;
+      border: 1px dashed #658096;
+    }
 
-        /* slideshow */
-        .section-slideshow {
-            border-radius: 28px;
-            overflow: hidden;
-            box-shadow: 0 8px 18px -5px rgba(0,0,0,0.2);
-        }
-        .slideshow-container {
-            position: relative;
-            width: 100%;
-            min-height: 230px;
-            background: #0e1a2b;
-        }
-        .slides-wrapper {
-            display: flex;
-            width: 100%;
-            height: 100%;
-            transition: transform 0.5s ease-out;
-        }
-        .slide {
-            flex: 0 0 100%;
-            min-height: 230px;
-            background-size: cover;
-            background-position: center;
-            position: relative;
-        }
-        .slide-caption {
-            position: absolute;
-            bottom: 15px; left: 18px;
-            color: white;
-            font-size: 1.2rem;
-            font-weight: 700;
-            text-shadow: 2px 2px 4px black;
-            border-left: 5px solid #FDB813;
-            padding-left: 12px;
-        }
-        .slide-caption small { font-size: 0.75rem; display: block; color: #ffdb8e; }
-        .prev, .next {
-            cursor: pointer;
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            padding: 10px 14px;
-            font-size: 1.8rem;
-            color: white;
-            background: rgba(0,0,0,0.2);
-            border: none;
-            z-index: 20;
-        }
-        .prev { left: 0; border-radius: 0 16px 16px 0; }
-        .next { right: 0; border-radius: 16px 0 0 16px; }
-        .dots-container {
-            position: absolute;
-            bottom: 12px; right: 18px;
-            display: flex;
-            gap: 8px;
-            z-index: 20;
-        }
-        .dot {
-            width: 11px; height: 11px;
-            background: rgba(255,255,255,0.5);
-            border-radius: 50%;
-            cursor: pointer;
-            border: 2px solid #FDB813;
-        }
-        .dot.active { background: #FDB813; transform: scale(1.2); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-        /* courses grid (2 columns) */
-        .section-courses {
-            background: white;
-            border-radius: 32px;
-            padding: 22px 16px;
-            box-shadow: 0 8px 18px -6px rgba(0,20,50,0.15);
-            border: 2px solid #ffdb8e;
-        }
-        .section-title {
-            font-size: 1.6rem;
-            font-weight: 700;
-            color: #021027;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border-bottom: 3px solid #FDB813;
-            padding-bottom: 12px;
-            margin-bottom: 18px;
-        }
-        .course-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-        }
-        .course-card {
-            background: #ffffff;
-            border-radius: 22px;
-            overflow: hidden;
-            box-shadow: 0 6px 12px -4px rgba(0,0,0,0.1);
-            border: 1px solid #e0ecfe;
-        }
-        .course-img {
-            width: 100%;
-            height: 110px;
-            background-size: cover;
-            background-position: center;
-        }
-        .course-info { padding: 12px 8px 14px; text-align: center; }
-        .course-info h4 { font-size: 1.1rem; font-weight: 700; color: #0e2652; }
-        .course-info p { font-size: 0.7rem; color: #3f5070; margin-top: 3px; }
-
-        /* developer bio */
-        .section-dev {
-            background: linear-gradient(135deg, #ffffff, #f0f7ff);
-            border-radius: 36px;
-            padding: 24px 20px;
-            border: 3px solid #FDB813;
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            flex-wrap: wrap;
-        }
-        .dev-avatar {
-            width: 90px; height: 90px;
-            border-radius: 50%;
-            border: 4px solid #FDB813;
-            overflow: hidden;
-            flex-shrink: 0;
-        }
-        .dev-avatar img {
-            width: 100%; height: 100%; object-fit: cover;
-        }
-        .dev-info h2 { font-size: 1.7rem; font-weight: 800; color: #021027; }
-        .dev-info p { font-size: 0.95rem; color: #2d4379; margin: 4px 0; }
-
-        /* about us */
-        .section-about {
-            background: linear-gradient(135deg, #021027, #12315E);
-            border-radius: 36px;
-            padding: 28px 22px;
-            border: 3px solid #FDB813;
-            display: flex;
-            flex-direction: column;
-            gap: 28px;
-            color: white;
-        }
-        .about-left h2 {
-            font-size: 2rem;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border-bottom: 3px solid #FDB813;
-            padding-bottom: 12px;
-        }
-        .about-left p { font-size: 1rem; margin: 18px 0; color: #cfdefa; }
-        .call-about-btn {
-            background: #FDB813;
-            border: none;
-            padding: 14px 20px;
-            border-radius: 50px;
-            font-size: 1.2rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            color: #021027;
-            border: 2px solid white;
-            width: 100%;
-            justify-content: center;
-        }
-        .about-right {
-            background: rgba(255,255,255,0.08);
-            backdrop-filter: blur(8px);
-            border-radius: 28px;
-            padding: 24px 18px;
-            border: 1px solid #FDB813;
-        }
-        .about-right h3 {
-            font-size: 1.6rem;
-            margin-bottom: 18px;
-            color: #FDB813;
-        }
-        .form-group input, .form-group textarea {
-            width: 100%;
-            padding: 14px 16px;
-            border-radius: 40px;
-            border: none;
-            background: rgba(255,255,255,0.9);
-            font-size: 0.95rem;
-        }
-        .form-group textarea { min-height: 100px; }
-        .submit-btn {
-            background: #FDB813;
-            border: none;
-            padding: 14px 18px;
-            border-radius: 50px;
-            font-size: 1.2rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            justify-content: center;
-            width: 100%;
-            border: 2px solid white;
-        }
-
-        /* footer */
-        .footer-block {
-            background: #021027;
-            padding: 16px 22px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            color: white;
-            border-top: 4px solid #FDB813;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .left-credit {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            font-size: 1rem;
-        }
-        .small-dot { font-size: 2rem; color: #FDB813; line-height: 0.5; }
-        .right-credit i { font-size: 0.6rem; }
-
-        /* MODAL (dashboard) */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7);
-            align-items: center;
-            justify-content: center;
-            z-index: 999;
-        }
-        .modal-content {
-            background: #f4f9ff;
-            max-width: 440px;
-            width: 90%;
-            border-radius: 36px;
-            padding: 24px;
-            border: 4px solid #FDB813;
-            box-shadow: 0 20px 40px black;
-            max-height: 80vh;
-            overflow-y: auto;
-        }
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 3px solid #FDB813;
-            padding-bottom: 12px;
-            margin-bottom: 18px;
-        }
-        .modal-header h2 { color: #021027; font-size: 1.8rem; }
-        .close-btn {
-            background: #021027;
-            color: #FDB813;
-            border: none;
-            width: 44px; height: 44px;
-            border-radius: 50%;
-            font-size: 1.8rem;
-            font-weight: bold;
-            cursor: pointer;
-            border: 2px solid #FDB813;
-        }
-        .poe-form {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            margin-bottom: 28px;
-        }
-        .poe-form input, .poe-form textarea {
-            padding: 14px;
-            border-radius: 40px;
-            border: 2px solid #0e2652;
-            background: white;
-        }
-        .poe-form button {
-            background: #FDB813;
-            border: none;
-            padding: 16px;
-            border-radius: 50px;
-            font-weight: 700;
-            font-size: 1.2rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            border: 2px solid #021027;
-            cursor: pointer;
-        }
-        .poe-list {
-            list-style: none;
-            margin-top: 16px;
-        }
-        .poe-list li {
-            background: white;
-            padding: 14px;
-            border-radius: 40px;
-            margin-bottom: 10px;
-            border-left: 8px solid #FDB813;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .poe-list li span { font-weight: 600; }
-        .delete-poe {
-            background: #c00;
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 36px; height: 36px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-    </style>
+    /* scrollbar */
+    .chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: #b9b1a2;
+      border-radius: 10px;
+    }
+  </style>
 </head>
 <body>
-    <div class="card">
-        <div class="header">
-            <!-- top row: contact + social -->
-            <div class="top-header-row">
-                <div class="contact-left">
-                    <span class="call-link"><i class="fas fa-phone-alt"></i> <a href="tel:0742544885">0742 544885</a></span>
-                    <span><i class="fas fa-envelope"></i> <a href="mailto:piusmurimi21793@gmail.com">piusmurimi21793</a></span>
-                </div>
-                <div class="social-right">
-                    <a href="https://www.facebook.com/Pius014" target="_blank"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#"><i class="fab fa-twitter"></i></a>
-                    <a href="#"><i class="fab fa-instagram"></i></a>
-                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="https://tiktok.com/@014.boyz" target="_blank"><i class="fab fa-tiktok"></i></a>
-                </div>
-            </div>
-
-            <!-- title row with menu button on the right (same line) -->
-            <div class="title-menu-row">
-                <div class="institution">
-                    <div class="commerce-tech">COMMERCE THROUGH TECHNOLOGY</div>
-                    <div class="jnnp-large">JNNP</div>
-                    <div class="jnnp-sub">JEREMIAH NYAGAH NATIONAL POLYTECHNIC</div>
-                </div>
-                <!-- menu button at the right corner, same line as JNNP -->
-                <div class="menu-container" id="menuContainer">
-                    <button class="menu-icon-btn" onclick="toggleMenu(event)"><i class="fas fa-bars"></i></button>
-                    <div class="dropdown-content">
-                        <a href="#" onclick="navigateTo('home')"><i class="fas fa-home"></i> Home</a>
-                        <a href="#" onclick="navigateTo('bio')"><i class="fas fa-address-card"></i> Bio</a>
-                        <a href="tel:0742544885"><i class="fas fa-phone-alt"></i> Contact</a>
-                        <a href="#" onclick="navigateTo('courses')"><i class="fas fa-graduation-cap"></i> Courses</a>
-                        <a href="#" onclick="navigateTo('events')"><i class="fas fa-newspaper"></i> Events</a>
-                        <a href="#" onclick="navigateTo('about')"><i class="fas fa-info-circle"></i> About</a>
-                        <!-- POE BUTTON INSIDE NAVIGATION MENU (dashboard trigger) -->
-                        <button onclick="openDashboardModal()"><i class="fas fa-tachometer-alt"></i> POE Dashboard</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- news bar -->
-        <div class="news-bar">
-            <i class="fas fa-newspaper news-icon"></i>
-            <div class="news-ticker"><span>📢 JNNP TVET updates</span></div>
-        </div>
-
-        <!-- MAIN CONTENT -->
-        <div class="main-content">
-            <!-- SLIDESHOW -->
-            <div class="section-slideshow">
-                <div class="slideshow-container" id="slideshow">
-                    <div class="slides-wrapper" id="slidesWrapper">
-                        <div class="slide" style="background-image: url('WhatsApp Image 2026-02-20 at 12.40.44 PM (1).jpeg');"><div class="slide-caption">Electrical Eng. <small>lab</small></div></div>
-                        <div class="slide" style="background-image: url('WhatsApp Image 2026-02-20 at 12.44.08 PM.jpeg');"><div class="slide-caption">ICT & Networking <small>cisco</small></div></div>
-                        <div class="slide" style="background-image: url('WhatsApp Image 2026-02-20 at 12.40.45 PM.jpeg');"><div class="slide-caption">Automotive <small>diagnostics</small></div></div>
-                        <div class="slide" style="background-image: url('WhatsApp Image 2026-02-20 at 12.44.04 PM.jpeg');"><div class="slide-caption">Fashion <small>design</small></div></div>
-                        <div class="slide" style="background-image: url('WhatsApp Image 2026-02-20 at 12.44.03 PM.jpeg');"><div class="slide-caption">Building <small>construction</small></div></div>
-                    </div>
-                    <a class="prev" onclick="changeSlide(-1)">&#10094;</a>
-                    <a class="next" onclick="changeSlide(1)">&#10095;</a>
-                    <div class="dots-container" id="dotsContainer"></div>
-                </div>
-            </div>
-
-            <!-- COURSES grid -->
-            <div class="section-courses">
-                <div class="section-title"><i class="fas fa-book-open" style="color:#FDB813;"></i> Programs</div>
-                <div class="course-grid">
-                    <div class="course-card"><div class="course-img" style="background-image: url('https://images.pexels.com/photos/1181244/pexels-photo-1181244.jpeg?auto=compress&cs=tinysrgb&w=600');"></div><div class="course-info"><h4>ICT</h4><p>networking</p></div></div>
-                    <div class="course-card"><div class="course-img" style="background-image: url('https://images.pexels.com/photos/3807277/pexels-photo-3807277.jpeg?auto=compress&cs=tinysrgb&w=600');"></div><div class="course-info"><h4>Automotive</h4><p>diagnostics</p></div></div>
-                    <div class="course-card"><div class="course-img" style="background-image: url('https://images.pexels.com/photos/577514/pexels-photo-577514.jpeg?auto=compress&cs=tinysrgb&w=600');"></div><div class="course-info"><h4>Electrical</h4><p>power</p></div></div>
-                    <div class="course-card"><div class="course-img" style="background-image: url('https://images.pexels.com/photos/2360667/pexels-photo-2360667.jpeg?auto=compress&cs=tinysrgb&w=600');"></div><div class="course-info"><h4>Building</h4><p>construction</p></div></div>
-                    <div class="course-card"><div class="course-img" style="background-image: url('https://images.pexels.com/photos/996329/pexels-photo-996329.jpeg?auto=compress&cs=tinysrgb&w=600');"></div><div class="course-info"><h4>Fashion</h4><p>textiles</p></div></div>
-                    <div class="course-card"><div class="course-img" style="background-image: url('https://images.pexels.com/photos/262978/pexels-photo-262978.jpeg?auto=compress&cs=tinysrgb&w=600');"></div><div class="course-info"><h4>Catering</h4><p>hospitality</p></div></div>
-                    <div class="course-card"><div class="course-img" style="background-image: url('https://images.pexels.com/photos/2886937/pexels-photo-2886937.jpeg?auto=compress&cs=tinysrgb&w=600');"></div><div class="course-info"><h4>Agriculture</h4><p>farming</p></div></div>
-                    <div class="course-card"><div class="course-img" style="background-image: url('https://images.pexels.com/photos/4386329/pexels-photo-4386329.jpeg?auto=compress&cs=tinysrgb&w=600');"></div><div class="course-info"><h4>Business</h4><p>entrepreneurship</p></div></div>
-                    <div class="course-card"><div class="course-img" style="background-image: url('https://images.pexels.com/photos/7089038/pexels-photo-7089038.jpeg?auto=compress&cs=tinysrgb&w=600');"></div><div class="course-info"><h4>Health</h4><p>nursing</p></div></div>
-                    <div class="course-card"><div class="course-img" style="background-image: url('https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=600');"></div><div class="course-info"><h4>Creative</h4><p>media</p></div></div>
-                </div>
-            </div>
-
-            <!-- DEVELOPER BIO -->
-            <div class="section-dev">
-                <div class="dev-avatar">
-                    <img src="IMG-20251224-WA0041.jpg" alt="Pius Artist">
-                </div>
-                <div class="dev-info">
-                    <h2>Pius Artist</h2>
-                    <p><i class="fas fa-paint-brush"></i> creative developer</p>
-                    <p style="font-size:0.9rem;">digital experiences · JNNP</p>
-                </div>
-            </div>
-
-            <!-- ABOUT US with form -->
-            <div class="section-about" id="aboutSection">
-                <div class="about-left">
-                    <h2><i class="fas fa-info-circle" style="color:#FDB813;"></i> About Us</h2>
-                    <p>TVET excellence. Reach out for inquiries or support.</p>
-                    <button class="call-about-btn" onclick="window.location.href='tel:0742544885'"><i class="fas fa-phone-alt"></i> Call 0742 544885</button>
-                </div>
-                <div class="about-right">
-                    <h3><i class="fas fa-paper-plane"></i> Send Message</h3>
-                    <form id="contactForm">
-                        <div class="form-group"><input type="text" id="name" placeholder="Your Name" required></div>
-                        <div class="form-group"><input type="email" id="email" placeholder="Your Email" required></div>
-                        <div class="form-group"><textarea id="message" placeholder="Your Message" required></textarea></div>
-                        <button type="submit" class="submit-btn"><i class="fas fa-envelope"></i> Send</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- footer -->
-        <div class="footer-block">
-            <div class="left-credit">
-                <i class="fab fa-facebook-f"></i>
-                <i class="fab fa-twitter"></i>
-                <i class="fab fa-linkedin-in"></i>
-                <span class="small-dot">.</span>
-                <span>TVET</span>
-            </div>
-            <div class="right-credit"><i class="fas fa-circle"></i> day1</div>
-        </div>
+  <div class="chat-container">
+    <!-- header with brand -->
+    <div class="chat-header">
+      <i class="fab fa-whatsapp"></i> Pius Artist 🎨
+      <span>online</span>
     </div>
 
-    <!-- DASHBOARD MODAL (POE ASSESSMENTS) -->
-    <div id="poeModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2><i class="fas fa-tasks" style="color:#FDB813;"></i> POE Dashboard</h2>
-                <button class="close-btn" onclick="closeDashboardModal()">&times;</button>
-            </div>
-            <div class="poe-form">
-                <input type="text" id="poeTitle" placeholder="Assessment title (e.g. ICT Project)" required>
-                <textarea id="poeDesc" placeholder="Description / notes" rows="2"></textarea>
-                <button onclick="savePOE()"><i class="fas fa-save"></i> Store Assessment (local)</button>
-            </div>
-            <h3 style="color:#021027; margin-top: 8px;">Saved items</h3>
-            <ul class="poe-list" id="poeList"></ul>
-        </div>
+    <!-- chat messages dynamically injected -->
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <!-- quick reply buttons (always visible) -->
+    <div class="quick-replies" id="quickReplies">
+      <button class="quick-reply-btn" data-option="watch"><i class="fas fa-play"></i> Watch latest video</button>
+      <button class="quick-reply-btn" data-option="book"><i class="fas fa-bullhorn"></i> Book advertisement</button>
+      <button class="quick-reply-btn" data-option="join"><i class="fas fa-users"></i> Join fan group</button>
     </div>
 
-    <script>
-        // ---------- SLIDESHOW ----------
-        let slideIndex = 1;
-        const slidesWrapper = document.getElementById('slidesWrapper');
-        const slides = document.getElementsByClassName('slide');
-        const totalSlides = slides.length;
-        const dotsContainer = document.getElementById('dotsContainer');
-        let dotElements = [];
+    <!-- input field + send -->
+    <div class="input-area">
+      <input type="text" id="messageInput" placeholder="Type your message or phone..." autocomplete="off">
+      <button id="sendButton"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
 
-        function initDots() {
-            dotsContainer.innerHTML = '';
-            for (let i = 0; i < totalSlides; i++) {
-                const dot = document.createElement('span');
-                dot.className = 'dot';
-                dot.setAttribute('onclick', `currentSlide(${i+1})`);
-                dotsContainer.appendChild(dot);
-            }
-            dotElements = document.getElementsByClassName('dot');
-        }
+  <script>
+    (function() {
+      // ---------- DATA ----------
+      const messages = [];                // { sender: 'bot'|'user', text: string }
+      const subscribedNumbers = [];       // auto-collect for marketing (demo)
 
-        function showSlide(n) {
-            if (n > totalSlides) slideIndex = 1;
-            if (n < 1) slideIndex = totalSlides;
-            const translateX = -(slideIndex - 1) * 100;
-            slidesWrapper.style.transform = `translateX(${translateX}%)`;
-            for (let i = 0; i < dotElements.length; i++) dotElements[i].classList.remove('active');
-            if (dotElements.length >= slideIndex) dotElements[slideIndex-1].classList.add('active');
-        }
+      // State
+      let expectingPhone = false;          // bot is waiting for phone number
+      let pendingContext = null;           // 'watch', 'book', 'join'
 
-        window.changeSlide = (step) => { slideIndex += step; showSlide(slideIndex); };
-        window.currentSlide = (index) => { slideIndex = index; showSlide(slideIndex); };
-        setInterval(() => { slideIndex++; showSlide(slideIndex); }, 5000);
-        window.onload = () => { initDots(); showSlide(slideIndex); loadPoeList(); };
+      // DOM elements
+      const chatMessagesDiv = document.getElementById('chatMessages');
+      const messageInput = document.getElementById('messageInput');
+      const sendButton = document.getElementById('sendButton');
+      const quickReplyBtns = document.querySelectorAll('.quick-reply-btn');
 
-        // ---------- MENU ----------
-        const menuContainer = document.getElementById('menuContainer');
-        window.toggleMenu = (e) => { e.stopPropagation(); menuContainer.classList.toggle('show'); };
-        document.addEventListener('click', (e) => { if (!menuContainer.contains(e.target)) menuContainer.classList.remove('show'); });
+      // ---------- HELPER: format message with clickable links & line breaks (safe) ----------
+      function formatMessage(text) {
+        // escape HTML special chars first
+        let escaped = text
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
 
-        window.navigateTo = (section) => {
-            menuContainer.classList.remove('show');
-            if (section === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
-            else if (section === 'bio') document.querySelector('.section-dev').scrollIntoView({ behavior: 'smooth' });
-            else if (section === 'courses') document.querySelector('.section-courses').scrollIntoView({ behavior: 'smooth' });
-            else if (section === 'events') alert('Events coming soon.');
-            else if (section === 'about') document.getElementById('aboutSection').scrollIntoView({ behavior: 'smooth' });
-        };
+        // replace URLs with clickable links (http / https)
+        escaped = escaped.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
 
-        document.getElementById('contactForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const name = document.getElementById('name').value;
-            const email = document.getElementById('email').value;
-            const message = document.getElementById('message').value;
-            const body = `Name: ${name}%0AEmail: ${email}%0AMessage: ${message}`;
-            window.location.href = `mailto:piusmurimi21793@gmail.com?subject=Message from JNNP&body=${body}`;
+        // replace newlines with <br> for readability
+        escaped = escaped.replace(/\n/g, '<br>');
+        return escaped;
+      }
+
+      // ---------- RENDER all messages ----------
+      function renderMessages() {
+        chatMessagesDiv.innerHTML = '';
+        messages.forEach(msg => {
+          const messageDiv = document.createElement('div');
+          messageDiv.className = `message ${msg.sender}`;
+
+          const bubbleDiv = document.createElement('div');
+          bubbleDiv.className = 'bubble';
+          // use formatted message (safe + links)
+          bubbleDiv.innerHTML = formatMessage(msg.text);
+
+          messageDiv.appendChild(bubbleDiv);
+          chatMessagesDiv.appendChild(messageDiv);
         });
+        // auto-scroll to latest
+        chatMessagesDiv.scrollTop = chatMessagesDiv.scrollHeight;
+      }
 
-        // ---------- MODAL + POE LOCALSTORAGE ----------
-        const modal = document.getElementById('poeModal');
-        window.openDashboardModal = () => {
-            modal.style.display = 'flex';
-            loadPoeList();
-            menuContainer.classList.remove('show'); // close menu if open
-        };
-        window.closeDashboardModal = () => { modal.style.display = 'none'; };
-        modal.addEventListener('click', (e) => { if (e.target === modal) closeDashboardModal(); });
+      // ---------- ADD MESSAGE & RENDER ----------
+      function addMessage(sender, text) {
+        messages.push({ sender, text });
+        renderMessages();
+      }
 
-        function getPOEs() {
-            return JSON.parse(localStorage.getItem('jnnp_poe') || '[]');
+      // ---------- BOT REPLIES based on option ----------
+      function botReplyForOption(option) {
+        let replyText = '';
+
+        switch (option) {
+          case 'watch':
+            replyText = '🎥 **Latest from Pius Artist**\n📌 Facebook: https://www.facebook.com/Pius014\n📌 TikTok: https://tiktok.com/@014.boyz\n\n📲 To keep you in the loop with exclusive content, could you share your phone number? We’ll only send the good stuff 🤙';
+            addMessage('bot', replyText);
+            expectingPhone = true;
+            pendingContext = 'watch';
+            break;
+
+          case 'book':
+            replyText = '📢 **Book an ad spot with Pius Artist!** \n\nOur sponsorship packages reach thousands of engaged fans. Please enter your phone number and our team will text you details & prices right away. 📞💫';
+            addMessage('bot', replyText);
+            expectingPhone = true;
+            pendingContext = 'book';
+            break;
+
+          case 'join':
+            replyText = '👥 **Join the official Pius Artist fan group!** \n\n👉 WhatsApp group: https://chat.whatsapp.com/FP3kD2xLmNo7gH1eJqR9st\n\nAlso, drop your phone number so we can add you to our broadcast list – exclusive updates & giveaways! 🎁📱';
+            addMessage('bot', replyText);
+            expectingPhone = true;
+            pendingContext = 'join';
+            break;
+
+          default:
+            replyText = '🤖 Sorry, I didn’t understand. Please tap one of the buttons below! 😊';
+            addMessage('bot', replyText);
         }
 
-        function savePOE() {
-            const title = document.getElementById('poeTitle').value.trim();
-            const desc = document.getElementById('poeDesc').value.trim();
-            if (!title) { alert('Please enter a title'); return; }
-            const poes = getPOEs();
-            poes.push({ title, desc, date: new Date().toLocaleString() });
-            localStorage.setItem('jnnp_poe', JSON.stringify(poes));
-            document.getElementById('poeTitle').value = '';
-            document.getElementById('poeDesc').value = '';
-            loadPoeList();
+        // If a phone was expected, we show a tiny hint (just visual, not part of messages)
+        if (expectingPhone) {
+          messageInput.placeholder = '📱 Enter your phone number...';
+        } else {
+          messageInput.placeholder = 'Type your message...';
+        }
+      }
+
+      // ---------- HANDLE USER OPTION (click on quick reply) ----------
+      function handleOption(option) {
+        // If we were waiting for a phone, cancel that expectation (user changed mind)
+        if (expectingPhone) {
+          expectingPhone = false;
+          pendingContext = null;
+          messageInput.placeholder = 'Type your message...';
         }
 
-        window.deletePOE = (index) => {
-            const poes = getPOEs();
-            poes.splice(index, 1);
-            localStorage.setItem('jnnp_poe', JSON.stringify(poes));
-            loadPoeList();
-        };
+        // Map option to display text with emoji
+        let userText = '';
+        if (option === 'watch') userText = '🎥 Watch latest video';
+        else if (option === 'book') userText = '📢 Book advertisement';
+        else if (option === 'join') userText = '👥 Join fan group';
 
-        function loadPoeList() {
-            const list = document.getElementById('poeList');
-            const poes = getPOEs();
-            if (poes.length === 0) { list.innerHTML = '<li style="justify-content:center; background:#fff0cf;">No assessments stored.</li>'; return; }
-            list.innerHTML = '';
-            poes.forEach((p, idx) => {
-                const li = document.createElement('li');
-                li.innerHTML = `<span><strong>${p.title}</strong><br><small>${p.desc || '…'} <i>${p.date}</i></small></span> <button class="delete-poe" onclick="deletePOE(${idx})"><i class="fas fa-trash"></i></button>`;
-                list.appendChild(li);
-            });
+        addMessage('user', userText);
+        botReplyForOption(option);
+      }
+
+      // ---------- PROCESS PHONE NUMBER (when expectingPhone = true) ----------
+      function processPhoneNumber(phoneInput) {
+        if (!phoneInput.trim()) {
+          addMessage('bot', '⚠️ Please type a valid phone number (or tap a button above).');
+          return;
         }
 
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDashboardModal(); });
-    </script>
+        // user phone message
+        addMessage('user', phoneInput.trim());
+
+        // store for marketing (auto-collect)
+        subscribedNumbers.push(phoneInput.trim());
+        console.log('📋 Subscribed numbers:', subscribedNumbers);
+
+        // thank you based on context
+        let thankYou = '';
+        switch (pendingContext) {
+          case 'watch':
+            thankYou = '✅ Thanks for the number! 🙌 You\'ll now receive updates on new videos & behind-the-scenes. Welcome to the Pius Artist fam! 🎨✨';
+            break;
+          case 'book':
+            thankYou = '📞 Perfect! Our advertising manager will reach out to you shortly on WhatsApp. We appreciate your interest! 🌟';
+            break;
+          case 'join':
+            thankYou = '🚀 You\'re in! We\'ve added your number to the fan broadcast. Check the group invite above and say hi! 👋🎉';
+            break;
+          default:
+            thankYou = '📲 Thanks for sharing your number! We\'ll keep you posted with Pius Artist news. 🤘';
+        }
+
+        addMessage('bot', thankYou);
+
+        // Reset phone expectation
+        expectingPhone = false;
+        pendingContext = null;
+        messageInput.placeholder = 'Type your message...';
+        messageInput.value = '';   // clear input
+      }
+
+      // ---------- SEND TEXT FROM INPUT (manual) ----------
+      function handleUserTextInput() {
+        const rawText = messageInput.value.trim();
+        if (rawText === '') return;
+
+        if (expectingPhone) {
+          // treat as phone number
+          processPhoneNumber(rawText);
+          messageInput.value = '';  // already cleared inside processPhoneNumber? we clear here too
+        } else {
+          // normal text message, but bot doesn't understand custom texts
+          addMessage('user', rawText);
+          addMessage('bot', '🤔 Please choose one of the options below 😊👇');
+          messageInput.value = '';
+        }
+      }
+
+      // ---------- EVENT LISTENERS ----------
+      // Quick reply buttons
+      quickReplyBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const option = e.currentTarget.dataset.option;  // 'watch', 'book', 'join'
+          handleOption(option);
+        });
+      });
+
+      // Send button click
+      sendButton.addEventListener('click', () => {
+        handleUserTextInput();
+      });
+
+      // Enter key in input field
+      messageInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleUserTextInput();
+        }
+      });
+
+      // ---------- INITIAL WELCOME MESSAGE (with emojis) ----------
+      function initBot() {
+        const welcome = "👋 Welcome to **Pius Artist**! 🎨✨ I'm your creative assistant.\n\nWe've got fresh content, ads, and a fan group waiting. Choose an option below 💬👇";
+        addMessage('bot', welcome);
+        // no phone expectation yet
+        expectingPhone = false;
+        pendingContext = null;
+        messageInput.placeholder = 'Type your message...';
+      }
+
+      initBot();
+
+      // (optional) show a friendly badge that numbers are stored – but we already have chat confirmation
+    })();
+  </script>
+  <!-- small note: the fan group link is a demo placeholder, update as needed -->
 </body>
 </html>
